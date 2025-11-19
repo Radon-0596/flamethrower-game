@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Flamethrower Defense</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game-wrapper">
+    <h1>Flamethrower Defense</h1>
+
+    <div class="ui">
+      <div>Score: <span id="score">0</span></div>
+      <div>Status: <span id="status">Press Space to Start</span></div>
+    </div>
+
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    <button id="retryBtn" class="retry-btn" style="display:none;">Retry</button>
+
+    <p class="help">
+      Move: ← → or A / D &nbsp;•&nbsp; Fire: Spacebar
+    </p>
+  </main>
+
+  <!-- AUDIO: replace these src values with your actual files later -->
+  <audio id="smallHitSound" src="assets/small-hit.mp3" preload="auto"></audio>
+  <audio id="bigHitSound" src="assets/big-hit.mp3" preload="auto"></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
