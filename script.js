@@ -30,7 +30,7 @@ const player = {
   speed: 400,
 };
 
-// Controls
+// Controls (keyboard)
 const keys = { left: false, right: false, fire: false };
 
 // Flame
@@ -47,13 +47,65 @@ let bigSpawned = false;
 let timeSinceLastSmall = 0;
 let nextBossScore = 5;
 
-// ======= INPUT =======
+// ==== POINTER / TOUCH SUPPORT ====
+let pointerActive = false;
+
+// Convert mouse/touch position to canvas coordinates
+function getCanvasPos(evt) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: evt.clientX - rect.left,
+    y: evt.clientY - rect.top,
+  };
+}
+
+function movePlayerToX(x) {
+  player.x = x - player.width / 2;
+}
+
+// Pointer down (touch or mouse press)
+function handlePointerDown(evt) {
+  evt.preventDefault();
+  const pos = getCanvasPos(evt);
+  pointerActive = true;
+  keys.fire = true; // start firing when touching
+
+  if (!gameStarted) {
+    gameStarted = true;
+    statusEl.textContent = "Defend with your flamethrower!";
+  }
+
+  movePlayerToX(pos.x);
+}
+
+// Pointer move (drag)
+function handlePointerMove(evt) {
+  if (!pointerActive) return;
+  evt.preventDefault();
+  const pos = getCanvasPos(evt);
+  movePlayerToX(pos.x);
+}
+
+// Pointer up (release)
+function handlePointerUp(evt) {
+  evt.preventDefault();
+  pointerActive = false;
+  keys.fire = false;
+}
+
+// Attach pointer listeners (works for touch + mouse on modern browsers)
+canvas.addEventListener("pointerdown", handlePointerDown);
+canvas.addEventListener("pointermove", handlePointerMove);
+window.addEventListener("pointerup", handlePointerUp);
+
+// ======= KEYBOARD INPUT =======
 window.addEventListener("keydown", (e) => {
   if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
   if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
 
   if (e.code === "Space") {
     keys.fire = true;
+    e.preventDefault();
     if (!gameStarted) {
       gameStarted = true;
       statusEl.textContent = "Defend with your flamethrower!";
@@ -100,11 +152,11 @@ function spawnBigEnemy() {
 function update(dt) {
   if (!gameStarted || gameOver) return;
 
-  // Move player
+  // Move player with keyboard
   if (keys.left) player.x -= player.speed * dt;
   if (keys.right) player.x += player.speed * dt;
 
-  // clamp inside canvas
+  // Clamp inside canvas
   player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
 
   // Flame
@@ -119,7 +171,7 @@ function update(dt) {
     timeSinceLastSmall = 0;
   }
 
-  // Spawn boss every +5 score
+  // Spawn boss every +5 score (5, 10, 15, ...)
   if (!bigSpawned && score >= nextBossScore) {
     spawnBigEnemy();
     statusEl.textContent = "Boss incoming!";
@@ -133,7 +185,7 @@ function update(dt) {
     e.y += e.speed * dt;
 
     if (e.y + e.height >= canvas.height - 40) {
-      triggerGameOver("Game Over! Refresh to play again.");
+      triggerGameOver("Game Over! Tap Retry to play again.");
       return;
     }
 
@@ -231,8 +283,6 @@ function draw() {
 function triggerGameOver(message) {
   gameOver = true;
   statusEl.textContent = message;
-
-  // Show retry button
   retryBtn.style.display = "block";
 }
 
@@ -240,7 +290,6 @@ function triggerGameOver(message) {
 retryBtn.addEventListener("click", resetGame);
 
 function resetGame() {
-  // reset all state
   score = 0;
   gameOver = false;
   gameStarted = false;
@@ -253,9 +302,9 @@ function resetGame() {
   player.x = canvas.width / 2 - player.width / 2;
 
   updateScore();
-  statusEl.textContent = "Press Space to Start";
+  statusEl.textContent = "Press Space or Tap to Start";
 
-  retryBtn.style.display = "none"; // hide button
+  retryBtn.style.display = "none";
 }
 
 // ==== HELPERS ====
