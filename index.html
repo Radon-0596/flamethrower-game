@@ -8,7 +8,7 @@
 </head>
 <body>
   <main class="game-wrapper">
-    <h1>AMIT BHAU ki AAG</h1>
+    <h1>AMIT BHAU KI AAG</h1>
 
     <div class="ui">
       <div>Score: <span id="score">0</span></div>
@@ -18,8 +18,15 @@
     <canvas id="gameCanvas" width="800" height="600"></canvas>
     <button id="retryBtn" class="retry-btn" style="display:none;">Retry</button>
 
+    <div class="mobile-controls">
+  <button id="btnLeft"  class="control-btn">◀</button>
+  <button id="btnFire"  class="control-btn">🔥</button>
+  <button id="btnRight" class="control-btn">▶</button>
+</div>
+
     <p class="help">
-      Move: ← → or A / D &nbsp;•&nbsp; Fire: Spacebar
+      Desktop: ← → or A / D • Fire: Spacebar &nbsp;|&nbsp;
+         Mobile: Use buttons below
     </p>
   </main>
 
@@ -30,4 +37,3 @@
   <script src="script.js"></script>
 </body>
 </html>
-

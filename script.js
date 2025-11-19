@@ -9,6 +9,11 @@ const retryBtn = document.getElementById("retryBtn");
 const smallHitSound = document.getElementById("smallHitSound");
 const bigHitSound = document.getElementById("bigHitSound");
 
+// Mobile / on-screen buttons
+const btnLeft = document.getElementById("btnLeft");
+const btnRight = document.getElementById("btnRight");
+const btnFire = document.getElementById("btnFire");
+
 // Load enemy image (used for both small + big enemies)
 const enemyImg = new Image();
 enemyImg.src = "assets/enemy.png";
@@ -30,7 +35,7 @@ const player = {
   speed: 400,
 };
 
-// Controls (keyboard)
+// Controls (keyboard + buttons)
 const keys = { left: false, right: false, fire: false };
 
 // Flame
@@ -46,57 +51,6 @@ let bigEnemy = null;
 let bigSpawned = false;
 let timeSinceLastSmall = 0;
 let nextBossScore = 5;
-
-// ==== POINTER / TOUCH SUPPORT ====
-let pointerActive = false;
-
-// Convert mouse/touch position to canvas coordinates
-function getCanvasPos(evt) {
-  const rect = canvas.getBoundingClientRect();
-  return {
-    x: evt.clientX - rect.left,
-    y: evt.clientY - rect.top,
-  };
-}
-
-function movePlayerToX(x) {
-  player.x = x - player.width / 2;
-}
-
-// Pointer down (touch or mouse press)
-function handlePointerDown(evt) {
-  evt.preventDefault();
-  const pos = getCanvasPos(evt);
-  pointerActive = true;
-  keys.fire = true; // start firing when touching
-
-  if (!gameStarted) {
-    gameStarted = true;
-    statusEl.textContent = "Defend with your flamethrower!";
-  }
-
-  movePlayerToX(pos.x);
-}
-
-// Pointer move (drag)
-function handlePointerMove(evt) {
-  if (!pointerActive) return;
-  evt.preventDefault();
-  const pos = getCanvasPos(evt);
-  movePlayerToX(pos.x);
-}
-
-// Pointer up (release)
-function handlePointerUp(evt) {
-  evt.preventDefault();
-  pointerActive = false;
-  keys.fire = false;
-}
-
-// Attach pointer listeners (works for touch + mouse on modern browsers)
-canvas.addEventListener("pointerdown", handlePointerDown);
-canvas.addEventListener("pointermove", handlePointerMove);
-window.addEventListener("pointerup", handlePointerUp);
 
 // ======= KEYBOARD INPUT =======
 window.addEventListener("keydown", (e) => {
@@ -118,6 +72,85 @@ window.addEventListener("keyup", (e) => {
   if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
   if (e.code === "Space") keys.fire = false;
 });
+
+// ======= MOBILE BUTTON CONTROLS =======
+function bindControlButton(btn, onDown, onUp) {
+  if (!btn) return;
+
+  // Mouse (desktop)
+  btn.addEventListener("mousedown", (e) => {
+    e.preventDefault();
+    onDown();
+  });
+  btn.addEventListener("mouseup", (e) => {
+    e.preventDefault();
+    onUp();
+  });
+  btn.addEventListener("mouseleave", (e) => {
+    e.preventDefault();
+    onUp();
+  });
+
+  // Touch (mobile)
+  btn.addEventListener(
+    "touchstart",
+    (e) => {
+      e.preventDefault();
+      onDown();
+    },
+    { passive: false }
+  );
+  btn.addEventListener(
+    "touchend",
+    (e) => {
+      e.preventDefault();
+      onUp();
+    },
+    { passive: false }
+  );
+  btn.addEventListener(
+    "touchcancel",
+    (e) => {
+      e.preventDefault();
+      onUp();
+    },
+    { passive: false }
+  );
+}
+
+bindControlButton(
+  btnLeft,
+  () => {
+    keys.left = true;
+  },
+  () => {
+    keys.left = false;
+  }
+);
+
+bindControlButton(
+  btnRight,
+  () => {
+    keys.right = true;
+  },
+  () => {
+    keys.right = false;
+  }
+);
+
+bindControlButton(
+  btnFire,
+  () => {
+    keys.fire = true;
+    if (!gameStarted) {
+      gameStarted = true;
+      statusEl.textContent = "Defend with your flamethrower!";
+    }
+  },
+  () => {
+    keys.fire = false;
+  }
+);
 
 // ==== SPAWNING ====
 function spawnSmallEnemy() {
@@ -152,7 +185,7 @@ function spawnBigEnemy() {
 function update(dt) {
   if (!gameStarted || gameOver) return;
 
-  // Move player with keyboard
+  // Move player
   if (keys.left) player.x -= player.speed * dt;
   if (keys.right) player.x += player.speed * dt;
 
@@ -171,7 +204,7 @@ function update(dt) {
     timeSinceLastSmall = 0;
   }
 
-  // Spawn boss every +5 score (5, 10, 15, ...)
+  // Spawn boss every +5 score
   if (!bigSpawned && score >= nextBossScore) {
     spawnBigEnemy();
     statusEl.textContent = "Boss incoming!";
@@ -261,7 +294,13 @@ function draw() {
   // big enemy
   if (bigEnemy) {
     if (enemyImgLoaded) {
-      ctx.drawImage(enemyImg, bigEnemy.x, bigEnemy.y, bigEnemy.width, bigEnemy.height);
+      ctx.drawImage(
+        enemyImg,
+        bigEnemy.x,
+        bigEnemy.y,
+        bigEnemy.width,
+        bigEnemy.height
+      );
     } else {
       ctx.fillStyle = "#ef4444";
       ctx.fillRect(bigEnemy.x, bigEnemy.y, bigEnemy.width, bigEnemy.height);
@@ -302,7 +341,7 @@ function resetGame() {
   player.x = canvas.width / 2 - player.width / 2;
 
   updateScore();
-  statusEl.textContent = "Press Space or Tap to Start";
+  statusEl.textContent = "Press Space or use buttons to Start";
 
   retryBtn.style.display = "none";
 }
